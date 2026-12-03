@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { Modal } from "@/components/modal";
+import { RatingEditor, type DraftItem } from "@/components/rating";
 import {
   QuizEditor,
   emptyQuestion,
@@ -19,6 +20,8 @@ export default function Home() {
     [questions, setQuestions] = useState<DraftQuestion[]>(() => [
       emptyQuestion(),
     ]),
+    [rating, setRating] = useState(false),
+    [items, setItems] = useState<DraftItem[]>([{ text: "" }]),
     [saved, setSaved] = useState<Saved[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -34,7 +37,17 @@ export default function Home() {
         .split("\n")
         .map((x) => x.trim())
         .filter(Boolean);
-      if (tool === "u" && (options.length < 2 || options.length > 10))
+      const rated = items
+        .map((i) => ({ text: i.text.trim(), image: i.image }))
+        .filter((i) => i.text || i.image);
+      const ratingMode = tool === "u" && rating;
+      if (ratingMode && !rated.length)
+        throw new Error("Bitte lege mindestens einen Eintrag an.");
+      if (
+        tool === "u" &&
+        !rating &&
+        (options.length < 2 || options.length > 10)
+      )
         throw new Error("Bitte gib 2 bis 10 Antwortmöglichkeiten an.");
       const quiz =
         tool === "q" ? quizPayload(questions) : { questions: [], images: [] };
@@ -57,6 +70,9 @@ export default function Home() {
                 chart: form.get("chart") === "pie" ? "pie" : "bar",
               }
             : {}),
+          ...(ratingMode
+            ? { options: [], items: rated.map((i) => ({ text: i.text })) }
+            : {}),
           ...(tool === "q" ? { questions: quiz.questions } : {}),
         }),
       });
@@ -64,9 +80,10 @@ export default function Home() {
       if (!response.ok) throw new Error(result.error);
       remember({ title, kind: tool!, link: result.hostUrl, date: Date.now() });
       const failed: number[] = [];
-      for (const [n, image] of quiz.images.entries()) {
+      const images = ratingMode ? rated.map((i) => i.image) : quiz.images;
+      for (const [n, image] of images.entries()) {
         if (!image) continue;
-        const upload = await fetch(`/api/q/${result.id}/image/${n}`, {
+        const upload = await fetch(`/api/${tool}/${result.id}/image/${n}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
@@ -78,7 +95,7 @@ export default function Home() {
       }
       if (failed.length)
         alert(
-          `Das Quiz wurde erstellt, aber das Bild zu Frage ${failed.join(", ")} konnte nicht hochgeladen werden.`,
+          `Die Aktivität wurde erstellt, aber das Bild zu Nr. ${failed.join(", ")} konnte nicht hochgeladen werden.`,
         );
       window.location.assign(result.hostUrl);
     } catch (e) {
@@ -356,34 +373,62 @@ export default function Home() {
               </>
             ) : tool === "u" ? (
               <>
-                <label>
-                  Antwortmöglichkeiten · eine pro Zeile (2 bis 10)
-                  <textarea
-                    name="options"
-                    required
-                    rows={5}
-                    maxLength={1300}
-                    placeholder={"Zoo\nKletterpark\nMuseum\nWanderung"}
-                  />
-                </label>
-                <div className="form-row">
-                  <label>
-                    Diagramm
-                    <select name="chart" defaultValue="bar">
-                      <option value="bar">Balkendiagramm</option>
-                      <option value="pie">Tortendiagramm</option>
-                    </select>
-                  </label>
-                  <label className="checkbox-inline">
-                    <input type="checkbox" name="multiple" />
-                    Mehrfachauswahl erlauben
-                  </label>
+                <div className="quiz-type" role="group" aria-label="Umfrageart">
+                  <button
+                    type="button"
+                    aria-pressed={!rating}
+                    onClick={() => setRating(false)}
+                  >
+                    ▥ Antworten auswählen
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={rating}
+                    onClick={() => setRating(true)}
+                  >
+                    ★ Bewertung 1–10
+                  </button>
                 </div>
-                <p className="hint">
-                  Das Ergebnis siehst zunächst nur du. Du kannst es jederzeit
-                  für die Klasse freigeben und zwischen Balken und Torte
-                  wechseln.
-                </p>
+                {rating ? (
+                  <>
+                    <RatingEditor items={items} onChange={setItems} />
+                    <p className="hint">
+                      Du blendest die Einträge nacheinander ein, die Klasse
+                      bewertet jeden von 1 (gar nicht) bis 10 (voll und ganz).
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <label>
+                      Antwortmöglichkeiten · eine pro Zeile (2 bis 10)
+                      <textarea
+                        name="options"
+                        required
+                        rows={5}
+                        maxLength={1300}
+                        placeholder={"Zoo\nKletterpark\nMuseum\nWanderung"}
+                      />
+                    </label>
+                    <div className="form-row">
+                      <label>
+                        Diagramm
+                        <select name="chart" defaultValue="bar">
+                          <option value="bar">Balkendiagramm</option>
+                          <option value="pie">Tortendiagramm</option>
+                        </select>
+                      </label>
+                      <label className="checkbox-inline">
+                        <input type="checkbox" name="multiple" />
+                        Mehrfachauswahl erlauben
+                      </label>
+                    </div>
+                    <p className="hint">
+                      Das Ergebnis siehst zunächst nur du. Du kannst es
+                      jederzeit für die Klasse freigeben und zwischen Balken und
+                      Torte wechseln.
+                    </p>
+                  </>
+                )}
               </>
             ) : tool === "w" ? (
               <div className="form-row">

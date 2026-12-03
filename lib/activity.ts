@@ -10,6 +10,7 @@ import {
 } from "./wordcloud/words";
 import { boardAction } from "./board/actions";
 import { pollAction, tally } from "./poll/votes";
+import { ratingAction, ratingView } from "./poll/rating";
 import { quizAction, quizView } from "./quiz/quiz";
 export function applyAction(
   activity: Activity,
@@ -94,7 +95,10 @@ export function applyAction(
     }
     demand(false, 400, "Aktion passt nicht zur Wortwolke.");
   }
-  if (activity.kind === "u") return pollAction(d, a, host, participant);
+  if (activity.kind === "u")
+    return d.rating
+      ? ratingAction(d, a, host, participant)
+      : pollAction(d, a, host, participant);
   if (activity.kind === "q") return quizAction(d, a, host, participant, now);
   boardAction(d, a, host, participant, now);
 }
@@ -103,7 +107,8 @@ export function snapshot(
   host: boolean,
   participant: string,
 ): Snapshot {
-  const { participants, words, posts, ballots, quiz, ...rest } = activity.data;
+  const { participants, words, posts, ballots, quiz, rating, ...rest } =
+    activity.data;
   const visible = posts.filter(
     (p) => host || (!p.hidden && p.approved) || p.participant === participant,
   );
@@ -135,10 +140,19 @@ export function snapshot(
         activity.kind === "w"
           ? words.length
           : activity.kind === "u"
-            ? Object.keys(ballots ?? {}).length
+            ? Object.keys(rating ? rating.scores : (ballots ?? {})).length
             : activity.kind === "q"
               ? Object.keys(quiz?.players ?? {}).length
               : posts.length,
+      rating: rating
+        ? ratingView(
+            rating,
+            host,
+            host || rest.showCloud,
+            participant,
+            activity.id,
+          )
+        : undefined,
       quiz: quiz ? quizView(quiz, host, participant, activity.id) : undefined,
       results: host || rest.showCloud ? tally(activity.data) : [],
       firstRound: host || rest.showCloud ? rest.firstRound : undefined,

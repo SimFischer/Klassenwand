@@ -65,7 +65,7 @@ export function quizPayload(drafts: DraftQuestion[]) {
 
 const MAX_BYTES = 430_000;
 /** Verkleinert ein Foto im Browser auf höchstens 1200 px und ca. 400 KB (JPEG). */
-async function shrink(file: File) {
+export async function shrink(file: File) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();

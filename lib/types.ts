@@ -41,6 +41,21 @@ export type ActivityData = {
   merges?: Record<string, string>;
   /** Quiz: Fragen, Spielphase und Spitznamen mit Punkten. */
   quiz?: QuizState;
+  /** Umfrage im Modus „Bewertung 1–10“: Einträge nacheinander bewerten. */
+  rating?: RatingState;
+};
+export type RatingItem = { id: string; text: string; image?: boolean };
+export type RatingState = {
+  items: RatingItem[];
+  current: number;
+  /** Gerät → Eintrag → Wert 1–10. */
+  scores: Record<string, Record<string, number>>;
+};
+export type RatingResult = { avg: number; n: number; dist: number[] };
+export type RatingView = {
+  current: number;
+  items: { text: string; image?: string; result?: RatingResult }[];
+  own: (number | null)[];
 };
 export type QuizQuestion = {
   id: string;
@@ -128,7 +143,7 @@ export type Snapshot = Omit<Activity, "data"> & {
   host: boolean;
   data: Omit<
     ActivityData,
-    "participants" | "words" | "posts" | "ballots" | "quiz"
+    "participants" | "words" | "posts" | "ballots" | "quiz" | "rating"
   > & {
     words: { text: string; count: number; normalized: string }[];
     posts: PublicPost[];
@@ -138,5 +153,6 @@ export type Snapshot = Omit<Activity, "data"> & {
     results: PollResult[];
     ownVotes: string[];
     quiz?: QuizView;
+    rating?: RatingView;
   };
 };

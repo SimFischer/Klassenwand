@@ -43,6 +43,18 @@ export async function POST(request: Request) {
                 ballots: {},
               }
             : {}),
+          ...(input.kind === "u" && input.items.length
+            ? {
+                rating: {
+                  items: input.items.map((i) => ({
+                    id: newId(),
+                    text: i.text,
+                  })),
+                  current: 0,
+                  scores: {},
+                },
+              }
+            : {}),
           ...(input.kind === "q"
             ? {
                 quiz: {

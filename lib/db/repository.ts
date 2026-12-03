@@ -84,6 +84,7 @@ export async function cleanup() {
 /** Speichert ein Quiz-Bild und markiert die Frage, beides in einer Transaktion. */
 export async function saveQuizImage(
   id: string,
+  kind: "q" | "u",
   question: number,
   mime: string,
   data: string,
@@ -93,7 +94,7 @@ export async function saveQuizImage(
     const [row] = await tx
       .select()
       .from(activities)
-      .where(and(eq(activities.id, id), eq(activities.kind, "q")))
+      .where(and(eq(activities.id, id), eq(activities.kind, kind)))
       .for("update");
     demand(
       row && row.expiresAt.getTime() > Date.now(),
@@ -101,7 +102,10 @@ export async function saveQuizImage(
       "Diese Aktivität existiert nicht mehr.",
     );
     authorize(row);
-    const q = row.data.quiz?.questions[question];
+    const q =
+      kind === "q"
+        ? row.data.quiz?.questions[question]
+        : row.data.rating?.items[question];
     demand(q, 404, "Diese Frage gibt es nicht.");
     q.image = true;
     await tx

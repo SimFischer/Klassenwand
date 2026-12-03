@@ -11,6 +11,7 @@ import { PollChart } from "./poll-chart";
 import { PollVote } from "./poll-vote";
 import { WordMerge } from "./word-merge";
 import { QuizHost, QuizPlayer } from "./quiz";
+import { RatingStage, RatingVote } from "./rating";
 const kindLabel = {
   w: "WORTWOLKE",
   t: "TEXT-PINNWAND",
@@ -217,6 +218,11 @@ export function ActivityView({
       >
         {kind === "q" && d.quiz ? (
           <QuizHost quiz={d.quiz} busy={busy} send={send} />
+        ) : kind === "u" && d.rating ? (
+          <>
+            <h1>{data.title}</h1>
+            <RatingStage view={d.rating} busy={busy} send={send} />
+          </>
         ) : kind === "u" ? (
           <>
             <h1>{data.title}</h1>
@@ -326,25 +332,31 @@ export function ActivityView({
               >
                 ⛶ Nur Diagramm
               </button>
-              <div className="segmented" role="group" aria-label="Diagrammart">
-                {(
-                  [
-                    ["bar", "▤ Balken"],
-                    ["pie", "◔ Torte"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    disabled={busy}
-                    aria-pressed={(d.chart ?? "bar") === value}
-                    onClick={() =>
-                      void send({ action: "settings", chart: value })
-                    }
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              {!d.rating && (
+                <div
+                  className="segmented"
+                  role="group"
+                  aria-label="Diagrammart"
+                >
+                  {(
+                    [
+                      ["bar", "▤ Balken"],
+                      ["pie", "◔ Torte"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      disabled={busy}
+                      aria-pressed={(d.chart ?? "bar") === value}
+                      onClick={() =>
+                        void send({ action: "settings", chart: value })
+                      }
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 disabled={busy}
                 onClick={() =>
@@ -368,7 +380,7 @@ export function ActivityView({
               >
                 Stimmen zurücksetzen
               </button>
-              {(d.round ?? 1) === 1 && (
+              {!d.rating && (d.round ?? 1) === 1 && (
                 <button
                   disabled={busy || d.total === 0}
                   title="Ergebnis der ersten Runde sichern und alle erneut abstimmen lassen"
@@ -475,6 +487,17 @@ export function ActivityView({
             ) : (
               <QuizPlayer quiz={d.quiz} busy={busy} send={send} />
             ))
+          ) : kind === "u" && d.rating ? (
+            data.host ? (
+              <RatingStage view={d.rating} busy={busy} send={send} />
+            ) : (
+              <RatingVote
+                view={d.rating}
+                paused={d.paused}
+                busy={busy}
+                send={send}
+              />
+            )
           ) : kind === "u" ? (
             <>
               {!data.host && (

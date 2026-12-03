@@ -15,6 +15,10 @@ export const createSchema = z
     options: z.array(z.string().trim().min(1).max(120)).max(10).default([]),
     multiple: z.boolean().default(false),
     chart: z.enum(["bar", "pie"]).default("bar"),
+    items: z
+      .array(z.object({ text: z.string().trim().max(200).default("") }))
+      .max(30)
+      .default([]),
     questions: z
       .array(
         z
@@ -36,10 +40,16 @@ export const createSchema = z
       .default([]),
     participantId: participantSchema,
   })
-  .refine((input) => input.kind !== "u" || input.options.length >= 2, {
-    message: "Bitte gib mindestens zwei Antwortmöglichkeiten an.",
-    path: ["options"],
-  })
+  .refine(
+    (input) =>
+      input.kind !== "u" ||
+      input.options.length >= 2 ||
+      input.items.length >= 1,
+    {
+      message: "Bitte gib mindestens zwei Antwortmöglichkeiten an.",
+      path: ["options"],
+    },
+  )
   .refine((input) => input.kind !== "q" || input.questions.length >= 1, {
     message: "Bitte lege mindestens eine Frage an.",
     path: ["questions"],
@@ -63,6 +73,14 @@ export const actionSchema = z.discriminatedUnion("action", [
     chart: z.enum(["bar", "pie"]).optional(),
   }),
   z.object({ action: z.literal("round2") }),
+  z.object({
+    action: z.literal("rate"),
+    score: z.number().int().min(1).max(10),
+  }),
+  z.object({
+    action: z.literal("rate-go"),
+    index: z.number().int().min(0).max(29),
+  }),
   z.object({
     action: z.literal("join"),
     name: z.string().trim().min(1).max(40),
