@@ -26,6 +26,11 @@ export default function Page() {
         gelöscht werden; dadurch gehen die Lehrkraft-Links und die Zuordnung
         eigener Beiträge verloren.
       </p>
+      <p>
+        „Gruppen einteilen“ und „Glücksrad“ arbeiten ausschließlich im Browser.
+        Namenslisten, Gruppenregeln und Stärke-Einschätzungen liegen nur im
+        localStorage dieses Geräts und werden nicht an den Server übertragen.
+      </p>
       <h2>Speicherdauer und Löschung</h2>
       <p>
         Aktivitäten sind genau sieben Tage erreichbar. Anschließend liefern sie

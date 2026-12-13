@@ -257,6 +257,47 @@ export default function Home() {
               Pinnwand öffnen <span>→</span>
             </span>
           </a>
+          <a className="tool-card groups-card" href="/gruppen">
+            <span className="tool-number">06 / GRUPPEN BILDEN</span>
+            <div className="groups-illustration" aria-hidden="true">
+              <i style={{ ["--c" as string]: "#3D6FD6" }}>
+                <b /> <span /> <span /> <span />
+              </i>
+              <i style={{ ["--c" as string]: "#D94141" }}>
+                <b /> <span /> <span />
+              </i>
+              <i style={{ ["--c" as string]: "#2E8B57" }}>
+                <b /> <span /> <span /> <span />
+              </i>
+              <em />
+            </div>
+            <h3>
+              Gruppen einteilen <span>↗</span>
+            </h3>
+            <p>
+              Namen fliegen sichtbar in ihre Gruppen. Im Hintergrund achtest du
+              auf Regeln und faire Stärken.
+            </p>
+            <span className="card-action">
+              Gruppen bilden <span>→</span>
+            </span>
+          </a>
+          <a className="tool-card wheel-card" href="/rad">
+            <span className="tool-number">07 / ZUFALL WÄHLEN</span>
+            <div className="wheel-illustration" aria-hidden="true">
+              <span />
+            </div>
+            <h3>
+              Glücksrad <span>↗</span>
+            </h3>
+            <p>
+              Namen eintragen, drehen – fair und zufällig ausgewählt. Mit
+              Konfetti für die Tafel.
+            </p>
+            <span className="card-action">
+              Rad drehen <span>→</span>
+            </span>
+          </a>
         </div>
       </section>
       <section className="saved-section">
