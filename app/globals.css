@@ -2465,3 +2465,111 @@ form label.image-pick {
   justify-content: space-between;
   margin-top: 6px;
 }
+
+/* Gruppen einteilen & Glücksrad (Karten auf der Startseite) */
+.groups-card,
+.groups-card:hover {
+  background: #eef2fb;
+  color: inherit;
+  text-decoration: none;
+}
+.wheel-card,
+.wheel-card:hover {
+  background: #fdf5e1;
+  color: inherit;
+  text-decoration: none;
+}
+.groups-illustration {
+  height: 166px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.groups-illustration i {
+  width: 27%;
+  height: 120px;
+  padding: 10px 9px;
+  border-radius: 9px;
+  background: #fff;
+  border-bottom: 4px solid var(--c);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 4px 10px #1d2f5a10;
+}
+.groups-illustration b {
+  width: 55%;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--c);
+  margin-bottom: 4px;
+}
+.groups-illustration span {
+  height: 15px;
+  width: 80%;
+  border-radius: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--c) 45%, #fff);
+  background: color-mix(in srgb, var(--c) 12%, #fff);
+}
+.groups-illustration em {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 52px;
+  height: 17px;
+  border-radius: 9px;
+  border: 1.5px solid #2b3530;
+  background: #fff;
+  transform: rotate(-14deg);
+  box-shadow:
+    -14px 4px 0 -2px #2b353022,
+    -26px 8px 0 -4px #2b353012;
+}
+.wheel-illustration {
+  height: 166px;
+  display: grid;
+  place-items: center;
+}
+.wheel-illustration span {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 6px solid #e5b546;
+  background: conic-gradient(
+    #4f7fe0 0 51deg,
+    #f2617f 0 103deg,
+    #2fb5a6 0 154deg,
+    #f4bf3f 0 206deg,
+    #7b61ff 0 257deg,
+    #f5913a 0 309deg,
+    #4db05a 0
+  );
+  box-shadow: 0 8px 18px #7a5b1022;
+}
+.wheel-illustration span::after {
+  content: "";
+  position: absolute;
+  inset: 44px;
+  border-radius: 50%;
+  background: #f4bf3f;
+  border: 4px solid #fff;
+}
+.wheel-illustration span::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  margin-left: -11px;
+  border: 11px solid transparent;
+  border-top: 20px solid #263e35;
+  z-index: 1;
+}
+@media (min-width: 1500px) {
+  .groups-illustration,
+  .wheel-illustration {
+    height: 180px;
+  }
+}
