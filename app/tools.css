@@ -945,3 +945,40 @@
     animation: none;
   }
 }
+
+/* Startknopf: erst nach Klick werden die Namen ausgeteilt */
+.deal-btn {
+  position: absolute;
+  left: 50%;
+  top: 760px;
+  z-index: 950;
+  transform: translateX(-50%);
+  height: 96px;
+  padding: 0 52px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 38px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(180deg, #4b7d63, #263e35);
+  box-shadow:
+    0 8px 0 #18291f,
+    0 22px 44px rgba(38, 62, 53, 0.35);
+  animation: dealIn 0.6s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.deal-btn:hover {
+  background: linear-gradient(180deg, #568d70, #2d4a3e);
+}
+.deal-btn:active {
+  transform: translate(-50%, 5px);
+  box-shadow: 0 3px 0 #18291f;
+}
+.deal-btn span {
+  margin-left: 10px;
+}
+@keyframes dealIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 30px) scale(0.8);
+  }
+}

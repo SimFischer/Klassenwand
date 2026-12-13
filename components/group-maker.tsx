@@ -263,7 +263,7 @@ export function GroupMaker() {
               disabled={names.length < 2 || k < 2}
               onClick={() => setShowing(true)}
             >
-              Gruppen bilden →
+              Tafelansicht öffnen →
             </button>
             {notice && <p className="error">{notice}</p>}
           </section>
@@ -461,7 +461,8 @@ function GroupShow({
   const [result, setResult] = useState<GroupResult>(() => compute()),
     [round, setRound] = useState(0),
     [dealt, setDealt] = useState(0),
-    [settled, setSettled] = useState(false);
+    [settled, setSettled] = useState(false),
+    [started, setStarted] = useState(false);
   useEffect(() => onResult(result.broken), [result, onResult]);
   const { groups } = result,
     n = groups.flat().length;
@@ -494,6 +495,7 @@ function GroupShow({
   useEffect(() => {
     setDealt(0);
     setSettled(false);
+    if (!started) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setDealt(n);
       setSettled(true);
@@ -508,9 +510,9 @@ function GroupShow({
           ? setTimeout(next, step)
           : setTimeout(() => setSettled(true), 950);
     };
-    timer = setTimeout(next, round ? 1300 : 1200);
+    timer = setTimeout(next, round ? 1300 : 350);
     return () => clearTimeout(timer);
-  }, [round, n, step]);
+  }, [round, n, step, started]);
 
   const reshuffle = useCallback(() => {
     setResult(compute());
@@ -519,14 +521,17 @@ function GroupShow({
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if ((e.key === " " || e.key === "Enter") && settled) {
+      if ((e.key === " " || e.key === "Enter") && !started) {
+        e.preventDefault();
+        setStarted(true);
+      } else if ((e.key === " " || e.key === "Enter") && settled) {
         e.preventDefault();
         reshuffle();
       }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [onClose, reshuffle, settled]);
+  }, [onClose, reshuffle, settled, started]);
 
   const done = dealt >= n && settled;
   return (
@@ -554,6 +559,16 @@ function GroupShow({
           ×
         </button>
       </div>
+      {!started && (
+        <button
+          type="button"
+          className="deal-btn"
+          autoFocus
+          onClick={() => setStarted(true)}
+        >
+          Gruppen zuweisen <span>→</span>
+        </button>
+      )}
       {L.cards.map((c, g) => {
         const color = GROUP_COLORS[g % GROUP_COLORS.length];
         const filled = chips.filter((x) => x.g === g && x.order < dealt).length;
